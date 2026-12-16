@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#020000">
+<title>MARAWAN APP v12 | Website Extractor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--red:#ff003c;--bg:#020000;--text:#e0e0e0;--glass:rgba(10,0,5,.78);--border:rgba(255,0,60,.4);--cyan:#00ffcc;--gold:#ffaa00}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Fira Code',monospace}
+body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;position:relative;overflow-x:hidden;background-image:radial-gradient(ellipse at 50% 0%,#26000b 0%,#020000 60%)}
+#mainApp{display:flex;flex-direction:column;min-height:100vh;width:100%;animation:fadeIn .6s ease}
+header{padding:27px 20px 19px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--border);margin:0 20px;flex-wrap:wrap;gap:12px}
+header h1{font-family:'Syne',sans-serif;font-size:clamp(1.5rem,5vw,2rem);color:#fff;text-shadow:0 0 10px var(--red)}
+.status-indicator{display:flex;align-items:center;gap:10px;font-size:.75rem;color:var(--red);font-weight:600;background:rgba(0,0,0,.5);padding:7px 10px;border-radius:5px;border:1px solid var(--border)}
+.blink-dot{width:9px;height:9px;background:var(--red);border-radius:50%;box-shadow:0 0 10px var(--red);animation:blink 1s infinite alternate}
+.tab-content{display:grid;grid-template-columns:1fr;padding:20px;gap:20px;max-width:1600px;margin:0 auto;width:100%}
+@media(min-width:900px){.tab-content{grid-template-columns:1fr 1fr;padding:35px}}
+.control-section{display:flex;flex-direction:column;gap:18px}
+.glass-box{background:var(--glass);border:1px solid var(--border);padding:22px;display:flex;flex-direction:column;gap:18px;clip-path:polygon(0 0,100% 0,100% 95%,95% 100%,0 100%);backdrop-filter:blur(10px)}
+.input-area{padding:5px;display:flex;flex-direction:column;gap:7px;background:var(--glass);border:1px solid var(--border)}
+.input-area input{background:rgba(0,0,0,.85);border:0;padding:17px 16px;color:#fff;font-size:1rem;outline:none;min-width:0}
+.input-area input:focus{box-shadow:inset 0 0 0 1px var(--cyan)}
+.action-btn{background:var(--red);color:#000;border:0;padding:17px;font-size:1rem;font-weight:700;text-transform:uppercase;cursor:pointer;transition:.2s}
+.action-btn:hover:not(:disabled){background:#fff;box-shadow:0 0 25px var(--red)}
+.action-btn:disabled{opacity:.55;cursor:wait}
+.hint{font-size:.72rem;color:#aaa;line-height:1.6;padding:0 7px}
+.stat-row{display:flex;flex-direction:column;gap:8px}
+.stat-info{display:flex;justify-content:space-between;gap:12px;font-size:.78rem;text-transform:uppercase}
+.stat-val{color:var(--red);font-weight:700;text-align:right}
+.stat-val.ok{color:var(--cyan)}
+.stat-bar-bg{width:100%;height:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,0,60,.2)}
+.stat-bar-fill{height:100%;width:0%;background:var(--red);box-shadow:0 0 12px var(--red);transition:width .5s}
+.stat-bar-fill.ok{background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+.total-download-box{margin-top:5px;background:rgba(255,0,60,.1);border:1px solid var(--red);padding:13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.total-download-box span:last-child{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;color:#fff}
+.download-actions{display:none;gap:10px;margin-top:8px;flex-wrap:wrap}
+.download-actions.show{display:flex}
+.dl-btn{flex:1;min-width:120px;background:rgba(0,0,0,.6);border:1px solid var(--cyan);color:var(--cyan);padding:12px;font-size:.8rem;font-weight:700;text-transform:uppercase;cursor:pointer;transition:.2s}
+.dl-btn:hover{background:var(--cyan);color:#000}
+.dl-btn.zip-btn{border-color:var(--red);color:var(--red)}
+.dl-btn.zip-btn:hover{background:var(--red);color:#000}
+.code-viewer-container{background:var(--glass);border:1px solid var(--border);overflow:hidden}
+.code-viewer-header{background:rgba(255,0,60,.15);padding:10px 15px;font-size:.75rem;color:var(--red);font-weight:700;display:flex;justify-content:space-between;border-bottom:1px solid var(--border)}
+.code-viewer-content{padding:15px;color:var(--cyan);font-size:.78rem;line-height:1.55;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#030000;min-height:100px}
+.log-section{display:flex;flex-direction:column;min-height:400px;max-height:760px;background:var(--glass);border:1px solid var(--border);overflow:hidden}
+.log-header{padding:15px 20px;background:rgba(255,0,60,.15);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;color:var(--red);font-size:.75rem}
+.log-content{flex:1;padding:18px;overflow-y:auto;font-size:.78rem;line-height:1.6;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.log-line.success{color:var(--cyan)}.log-line.error{color:var(--red)}.log-line.info{color:var(--gold)}
+.footer-note{font-size:.68rem;color:#888;line-height:1.6;padding:0 4px 12px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="mainApp">
+<header><h1>MARAWAN APP v12</h1><div class="status-indicator"><div class="blink-dot"></div><span id="systemStatus">CHECKING ENGINE</span></div></header>
+<div class="tab-content">
+<section class="control-section">
+<div class="input-area"><input type="url" id="urlInput" placeholder="https://example.com" autocomplete="url" spellcheck="false" aria-label="Public website URL"><button class="action-btn" id="confirmBtn">Start Extraction</button><p class="hint">Public front-end files only. No login bypass, private APIs, databases, or server-side source.</p></div>
+<div class="glass-box">
+<div class="stat-row"><div class="stat-info"><span>HTML PAGES</span><span class="stat-val" id="pagesCount">—</span></div><div class="stat-bar-bg"><div class="stat-bar-fill" id="pagesBar"></div></div></div>
+<div class="stat-row"><div class="stat-info"><span>ASSETS</span><span class="stat-val" id="scriptsCount">—</span></div><div class="stat-bar-bg"><div class="stat-bar-fill" id="scriptsBar"></div></div></div>
+<div class="stat-row"><div class="stat-info"><span>STACK</span><span class="stat-val" id="stackVal">—</span></div></div>
+<div class="total-download-box"><span>STATUS</span><span id="kbCount">READY</span></div>
+<div class="download-actions" id="downloadActions"><button class="dl-btn zip-btn" id="btnZip" type="button">FULL WEBSITE.ZIP</button></div>
+</div>
+<div class="code-viewer-container"><div class="code-viewer-header"><span>[ EXTRACTION REPORT ]</span><span id="codeStatus">WAITING</span></div><pre class="code-viewer-content" id="rawCodeOutput">Enter a public website URL to start.</pre></div>
+</section>
+<section class="log-section"><div class="log-header"><span>[ ACTIVITY LOG ]</span><span id="logState">IDLE</span></div><div class="log-content" id="logContainer"><div class="log-line success">&gt; MARAWAN APP v12 is ready.</div></div></section>
+</div>
+<p class="footer-note" style="max-width:1500px;margin:0 auto;padding:0 22px 22px">LIMITS: 12 pages, 140 assets, 4 MB/file, 30 MB total. Playwright Chromium used when installed. Dynamic APIs, databases, server-side source, and login-only pages are not included.</p>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);let currentReport=null;let busy=false;
+function log(msg,type='info'){const d=document.createElement('div');d.className='log-line '+type;d.textContent='> '+msg;$('logContainer').appendChild(d);$('logContainer').scrollTop=$('logContainer').scrollHeight}
+function clearLog(){$('logContainer').replaceChildren()}
+function resetUI(){for(const id of ['pagesCount','scriptsCount','stackVal'])$(id).textContent='—';for(const id of ['pagesBar','scriptsBar'])$(id).style.width='0%';$('kbCount').textContent='READY';$('downloadActions').classList.remove('show');$('codeStatus').textContent='WAITING';$('rawCodeOutput').textContent='The extraction report will appear here.';currentReport=null}
+function normalizeTarget(v){let s=String(v||'').trim();if(!s)return null;if(!/^https?:\/\//i.test(s))s='https://'+s;try{const u=new URL(s);if(!['http:','https:'].includes(u.protocol)||!u.hostname.includes('.')||u.username||u.password)return null;if(['localhost','127.0.0.1','::1'].includes(u.hostname.toLowerCase()))return null;u.hash='';return u.href}catch{return null}}
+function setStat(prefix,value,pct,ok){$(prefix+'Count').textContent=value;$(prefix+'Count').className='stat-val'+(ok?' ok':'');$(prefix+'Bar').style.width=Math.max(0,Math.min(100,pct))+'%';$(prefix+'Bar').className='stat-bar-fill'+(ok?' ok':'')}
+async function api(path,options={}){const c=new AbortController();const t=setTimeout(()=>c.abort(),120000);try{const r=await fetch(path,{...options,signal:c.signal,headers:{...(options.body?{'Content-Type':'application/json'}:{}),...(options.headers||{})}});if(!r.ok){let msg='HTTP '+r.status;try{const j=await r.json();msg=j.error||msg;if(j.details?.length)msg+=' — '+j.details.slice(0,3).map(x=>x.error).join('; ')}catch{}throw new Error(msg)}return r}finally{clearTimeout(t)}}
+async function checkEngine(){try{const r=await api('/api/health',{method:'GET'});const j=await r.json();if(!j.ok)throw Error('Engine not ready');$('systemStatus').textContent='SYSTEM ONLINE';log('Backend connected. MARAWAN v'+(j.version||'12.0.0')+'. Node '+j.node,'success');log('Engines: '+(j.engines||[]).join(', '),'success');log('Browser rendering: '+(j.browserRendering?'enabled':'unavailable (HTTP fallback)'),'info')}catch(e){$('systemStatus').textContent='ENGINE OFFLINE';log('Backend connection failed: '+e.message,'error')}}
+async function executeScan(){if(busy)return;const target=normalizeTarget($('urlInput').value);if(!target){clearLog();log('Enter a valid public http:// or https:// URL.','error');return}busy=true;const btn=$('confirmBtn');btn.disabled=true;btn.textContent='SCANNING...';$('logState').textContent='RUNNING';resetUI();clearLog();log('Target: '+new URL(target).hostname,'info');try{const r=await api('/api/scan',{method:'POST',body:JSON.stringify({url:target})});const data=await r.json();if(!data.ok)throw Error(data.error||'Scan failed');currentReport={...data,scannedAt:new Date().toISOString(),submittedUrl:target};const pages=(data.pages||[]).length,assets=Number(data.assets||0),bytes=Number(data.bytes||0),errors=(data.errors||[]).length;setStat('pages',pages,Math.min(pages/(data.limits?.pages||10)*100,100),pages>0);setStat('scripts',assets,Math.min(assets/(data.limits?.assets||100)*100,100),assets>0);if(data.fingerprint?.technologies?.length)$('stackVal').textContent=data.fingerprint.technologies.slice(0,3).map(t=>t.name).join(', ');$('kbCount').textContent=errors?`DONE / ${errors} WARN`:'COMPLETE';$('kbCount').style.color=errors?'var(--gold)':'var(--cyan)';$('codeStatus').textContent='REPORT READY';$('rawCodeOutput').textContent=JSON.stringify(data,null,2);$('downloadActions').classList.add('show');log(`Done: ${pages} page(s), ${assets} asset(s), ${formatBytes(bytes)}.`,'success');(data.pages||[]).forEach(p=>log('Page: '+p.path,'success'));if(data.fingerprint?.technologies?.length)log('Stack: '+data.fingerprint.technologies.slice(0,6).map(t=>t.name).join(', '),'success');if(data.backendLanguage)log('Backend scaffold: '+data.backendLanguage.toUpperCase(),'success');if(data.websockets)log('WebSockets captured: '+data.websockets,'info');if(data.runtime)log('Runtime JS stats: '+data.runtime,'info');if(errors){log(errors+' warning(s). See report.','info')}}catch(e){const msg=e.name==='AbortError'?'Scan timed out after 120s.':e.message;log('SCAN FAILED: '+msg,'error');$('codeStatus').textContent='FAILED';$('rawCodeOutput').textContent=msg;$('kbCount').textContent='FAILED'}finally{busy=false;btn.disabled=false;btn.textContent='Start Extraction';$('logState').textContent='IDLE'}}
+function formatBytes(n){if(!Number.isFinite(n)||n<=0)return'0 B';const u=['B','KB','MB','GB'];const i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),u.length-1);return(n/Math.pow(1024,i)).toFixed(i?2:0)+' '+u[i]}
+function downloadBlob(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+$('confirmBtn').addEventListener('click',executeScan);
+$('urlInput').addEventListener('keydown',e=>{if(e.key==='Enter')executeScan()});
+$('btnZip').addEventListener('click',async()=>{if(!currentReport||busy)return;const b=$('btnZip');b.disabled=true;b.textContent='BUILDING ZIP...';log('Building ZIP...','info');try{const r=await api('/api/export',{method:'POST',body:JSON.stringify({snapshotId:currentReport.snapshotId})});const blob=await r.blob();if(!blob.size)throw Error('Empty ZIP.');downloadBlob('marawan-website-snapshot.zip',blob);log('ZIP downloaded: '+formatBytes(blob.size),'success')}catch(e){log('ZIP export failed: '+e.message,'error')}finally{b.disabled=false;b.textContent='FULL WEBSITE.ZIP'}});
+checkEngine();
+</script>
+</body>
+</html>
